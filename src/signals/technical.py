@@ -1,19 +1,9 @@
 """
-technical.py
-------------
-Technical signal generation for NiftyPulse.
-
-Point 1 of professor's spec: "When to Buy"
-  - Short-term trend : 5 SMA & 20 SMA crossover
-  - Long-term trend  : 50 SMA & 200 SMA crossover
-  - Volume confirmation: volume > 1.5x 20-bar average on signal bar
-
-Covers all 4 timeframes: 5m, 15m, 1h, 1d
+technical.py — SMA crossover signal generation
 """
 from __future__ import annotations
 import numpy as np
 import pandas as pd
-import yfinance as yf
 import logging
 
 log = logging.getLogger(__name__)
@@ -143,10 +133,8 @@ def compute_sma_signals(df: pd.DataFrame) -> dict:
 
 
 def fetch_and_signal(ticker: str, tf: str = "1d") -> dict:
-    """
-    Fetch latest OHLCV for `ticker` at `tf` and compute SMA signals.
-    Returns the signal dict with ticker and tf added.
-    """
+    """Fetch latest OHLCV and compute SMA signals. Lazy-imports yfinance."""
+    import yfinance as yf
     cfg = TF_MAP.get(tf, TF_MAP["1d"])
     try:
         raw = yf.download(
