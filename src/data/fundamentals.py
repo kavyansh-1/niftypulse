@@ -38,6 +38,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+log = logging.getLogger(__name__)
+
 ROOT = Path(__file__).resolve().parent.parent.parent
 _UNIVERSE_CSV = ROOT / "data" / "universe" / "nifty500.csv"
 
@@ -148,10 +150,8 @@ def fetch_5yr_trends(ticker: str) -> dict:
 
 
 def fetch_fundamentals(ticker: str) -> dict:
-    """
-    Fetch all fundamental data for a single NSE ticker (e.g. 'RELIANCE.NS').
-    Returns a scored dict.
-    """
+    """Fetch and score fundamentals for a single NSE ticker (e.g. 'RELIANCE.NS')."""
+    import yfinance as yf
     result = {
         "ticker": ticker, "error": None,
         "roe": np.nan, "roce": np.nan, "op_margin": np.nan, "net_margin": np.nan,
