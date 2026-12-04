@@ -48,8 +48,8 @@ secrets.yaml
 *_secret*
 *_key*
 
-# ── Streamlit cache ───────────────────────────────────────────────────────────
-.streamlit/
+# ── Streamlit cache (but keep config.toml) ────────────────────────────────────
+# .streamlit/   ← intentionally NOT ignored so config.toml is tracked
 
 # ── pytest / coverage ─────────────────────────────────────────────────────────
 .pytest_cache/
