@@ -1,0 +1,67 @@
+# ── Python ────────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+*.whl
+.venv/
+venv/
+env/
+.env
+
+# ── Data files (too large for git; use DVC or share separately) ───────────────
+data/raw/
+data/processed/
+data/live/
+data/universe/*.csv
+
+# ── Models (large binary files) ───────────────────────────────────────────────
+models/*.pkl
+models/*.pt
+models/*.h5
+
+# ── Metrics (keep these — small JSON, source of truth for README) ─────────────
+# data/metrics/*.json  ← keep tracked
+
+# ── Notebooks / IDE ───────────────────────────────────────────────────────────
+.ipynb_checkpoints/
+*.ipynb
+.vscode/
+.idea/
+*.code-workspace
+
+# ── OS ────────────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Secrets / keys ────────────────────────────────────────────────────────────
+.env
+*.env
+secrets.yaml
+*_secret*
+*_key*
+
+# ── Streamlit cache ───────────────────────────────────────────────────────────
+.streamlit/
+
+# ── pytest / coverage ─────────────────────────────────────────────────────────
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# ── Logs ──────────────────────────────────────────────────────────────────────
+*.log
+logs/
+
+# ── Scripts that generated but aren't needed upstream ─────────────────────────
+scripts/check_thresholds.py
+scripts/debug_index.py
+scripts/save_training_metrics.py

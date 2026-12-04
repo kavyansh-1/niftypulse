@@ -1,0 +1,37 @@
+{
+  "tf": "1d",
+  "horizon": 1,
+  "gross": {
+    "n_trades": 20330,
+    "hit_rate": 0.5082,
+    "profit_factor": 1.0912,
+    "avg_win_pct": 3.1035,
+    "avg_loss_pct": -2.9439,
+    "avg_cost_bps": 0.0,
+    "total_net_ret": 0.958,
+    "total_gross_ret": 0.958,
+    "cagr": 0.1519,
+    "sharpe": 3.7391,
+    "sortino": 7.5506,
+    "max_drawdown": 0.0118
+  },
+  "net": {
+    "n_trades": 20330,
+    "hit_rate": 0.4702,
+    "profit_factor": 0.9107,
+    "avg_win_pct": 3.0696,
+    "avg_loss_pct": -2.9914,
+    "avg_cost_bps": 27.34,
+    "total_net_ret": -0.7853,
+    "total_gross_ret": 0.958,
+    "cagr": -0.1245,
+    "sharpe": -3.204,
+    "sortino": -8.2692,
+    "max_drawdown": 0.794
+  },
+  "sharpe_bootstrap_95ci": {
+    "lo": -3.703,
+    "hi": -1.711
+  },
+  "cost_sample_bps": 27.34
+}

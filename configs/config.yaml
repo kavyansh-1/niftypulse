@@ -1,0 +1,136 @@
+project:
+  name: NiftyPulse
+  seed: 42
+  base_dir: .
+
+data:
+  universe_url: "https://nsearchives.nseindia.com/content/indices/ind_nifty500list.csv"
+  universe_local: "data/universe/nifty500.csv"
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+
+  # timeframes and their yfinance interval / period
+  timeframes:
+    1d:
+      interval: "1d"
+      period: "10y"
+      session_filter: false   # daily bars need no intraday filter
+    1h:
+      interval: "1h"
+      period: "730d"          # ~2y; yfinance limit for 1h is 730d
+      session_filter: true
+    15m:
+      interval: "15m"
+      period: "60d"
+      session_filter: true
+    5m:
+      interval: "5m"
+      period: "60d"
+      session_filter: true
+
+  nse_session:
+    open_time: "09:15"
+    close_time: "15:30"
+    timezone: "Asia/Kolkata"
+
+  pilot_symbols: 50          # number of stocks to use in Step-1 pilot
+  max_symbols: 500
+
+  adjusted: true             # use adjusted close (splits/bonuses)
+  fill_method: "ffill"       # forward-fill small gaps (≤2 bars)
+  max_gap_bars: 2            # gaps larger than this are flagged
+
+labels:
+  horizons: [1, 3, 6]        # bars ahead
+  default_horizon: 1
+  method: "fixed_return"      # "triple_barrier" | "fixed_return"
+                              # Note: triple_barrier with horizon=1 and tight
+                              # mult degenerates (bar range > barrier). Use
+                              # fixed_return for sensible FLAT class (20-50%).
+  atr_window: 14
+  threshold_atr_mult: 0.5    # up/down if |log_return| > mult * ATR/close
+                              # 0.5 gives ~25-35% FLAT on daily bars
+
+features:
+  return_horizons: [1, 3, 5, 10, 20]
+  vol_window: 20
+  volume_z_window: 20
+  vwap_window: 20            # bars for rolling VWAP
+  atr_window: 14
+  rs_window: 20              # relative strength lookback
+  cross_section: true        # include cross-sectional rank features
+  multi_tf: true             # join higher-TF features
+
+models:
+  lightgbm:
+    n_estimators: 500
+    num_leaves: 63
+    learning_rate: 0.05
+    subsample: 0.8
+    colsample_bytree: 0.8
+    min_child_samples: 50
+    class_weight: "balanced"
+
+  xgboost:
+    n_estimators: 400
+    max_depth: 6
+    learning_rate: 0.05
+    subsample: 0.8
+    colsample_bytree: 0.8
+
+  deep:
+    lookback: 64
+    d_model: 64
+    n_heads: 4
+    n_layers: 2
+    dropout: 0.1
+    epochs: 30
+    batch_size: 512
+
+validation:
+  method: "walk_forward_expanding"  # expanding train window
+  min_train_bars: 500        # minimum rows in first training window
+  test_bars: 200             # test window per fold
+  embargo_bars: 6            # bars per symbol (timestamp-based splitter handles this)
+  n_splits: 8                # at least 8 test folds
+
+backtest:
+  top_k: 10                  # top-K longs and K shorts per timeframe
+  max_positions: 20
+  position_sizing: "confidence"   # "equal" | "confidence"
+  stop_atr_mult: 2.0
+  target_atr_mult: 3.0
+  intraday_squareoff: "15:15"    # IST; for 5m/15m/1h bars
+  slippage_bps: 5
+
+costs:                       # NSE transaction costs — see configs/costs.yaml for sources
+  # Delivery equity (long, overnight hold):
+  #   STT 0.1% on BUY AND SELL (changed from sell-only — see NSE circular FY2024)
+  #   Stamp duty 0.015% on BUY only
+  # Intraday equity (MIS):
+  #   STT 0.025% on SELL only; stamp duty 0.003% on BUY only
+  # Discount broker brokerage: min(Rs20, 0.03%) per order ≈ 0 for <Rs67k orders
+  # Exchange txn charge: 0.00345% per side (NSE, 2024-25)
+  # SEBI: 0.0001% per side
+  # GST 18% on (brokerage + exchange + SEBI)
+  brokerage_bps: 0           # zero for pure discount broker below Rs67k notional
+  stt_delivery_buy_bps: 10   # 0.1% on buy side, delivery
+  stt_delivery_sell_bps: 10  # 0.1% on sell side, delivery
+  stt_intraday_buy_bps: 0    # 0 on buy, intraday
+  stt_intraday_sell_bps: 2.5 # 0.025% on sell side, intraday
+  exchange_txn_bps: 0.345    # 0.00345% per side (NSE capital market segment)
+  sebi_bps: 0.01             # 0.0001% per side
+  gst_pct: 18.0              # on (brokerage + exchange + sebi)
+  stamp_duty_delivery_bps: 1.5  # 0.015% on buy only, delivery
+  stamp_duty_intraday_bps: 0.3  # 0.003% on buy only, intraday
+  slippage_bps: 5            # per side (half-spread + market impact)
+
+live:
+  schedule:
+    "5m":  "*/5 9-15 * * 1-5"
+    "15m": "*/15 9-15 * * 1-5"
+    "1h":  "15 9-15 * * 1-5"
+    "1d":  "35 15 * * 1-5"
+  predictions_dir: "data/live/predictions"
+  paper_trades_dir: "data/live/paper_trades"
+  confidence_threshold: 0.55  # ABSTAIN if max(P) < this
