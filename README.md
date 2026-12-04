@@ -15,8 +15,8 @@
 ## Table of Contents
 1. [Quick Start](#quick-start)
 2. [Label Design & ATR Audit](#label-design--atr-audit)
-3. [Model Results — Classifier](#model-results--classifier)
-4. [Model Results — Regressor](#model-results--regressor)
+3. [Model Results - Classifier](#model-results--classifier)
+4. [Model Results - Regressor](#model-results--regressor)
 5. [Backtest Results](#backtest-results)
 6. [Edge vs Cost Table](#edge-vs-cost-table)
 7. [Known Issues & Status](#known-issues--status)
@@ -244,16 +244,16 @@ making the strategy potentially viable (gross edge − 9 bps vs gross edge − 2
 
 | # | Issue | Status |
 |---|-------|--------|
-| 1 | `triple_barrier` h=1 mult=0.3 → FLAT < 5% (degenerate) | ✅ Fixed — `fixed_return` |
-| 2 | IC used pooled-row Spearman with inflated t-stat | ✅ Fixed — per-date CS IC with NW t-stat |
+| 1 | `triple_barrier` h=1 mult=0.3 → FLAT < 5% (degenerate) | ✅ Fixed - `fixed_return` |
+| 2 | IC used pooled-row Spearman with inflated t-stat | ✅ Fixed - per-date CS IC with NW t-stat |
 | 3 | `balanced_accuracy = 1.000` (manual implementation bug) | ✅ Fixed — now uses `sklearn.balanced_accuracy_score` |
-| 4 | Walk-forward embargo was row-based (N rows ≠ N trading days) | ✅ Fixed — timestamp-based |
-| 5 | Delivery buy STT was 0 bps (should be 10 bps) | ✅ Fixed — both sides |
-| 6 | `bars_per_year = 252` hardcoded for all TFs | ✅ Fixed — TF-aware |
-| 7 | FLAT = 65.27% with mult=0.5 | ⚠️ Expected — mean move < threshold; reduce `threshold_atr_mult` to 0.3 |
-| 8 | Net Sharpe CI [-3.703, -1.711] | ⚠️ Both bounds negative — 1-bar daily hold cannot clear 27 bps delivery cost |
+| 4 | Walk-forward embargo was row-based (N rows ≠ N trading days) | ✅ Fixed - timestamp-based |
+| 5 | Delivery buy STT was 0 bps (should be 10 bps) | ✅ Fixed - both sides |
+| 6 | `bars_per_year = 252` hardcoded for all TFs | ✅ Fixed - TF-aware |
+| 7 | FLAT = 65.27% with mult=0.5 | ⚠️ Expected - mean move < threshold; reduce `threshold_atr_mult` to 0.3 |
+| 8 | Net Sharpe CI [-3.703, -1.711] | ⚠️ Both bounds negative - 1-bar daily hold cannot clear 27 bps delivery cost |
 | 9 | Universe = first-50 alphabetical, not liquidity-ranked | ⚠️ Phase 3 target — replace with top-150 F&O eligible by 6m traded value |
-| 10 | No hysteresis rebalancing | ⚠️ Phase 3 target — enter ≤ K, exit > 2K to cut turnover |
+| 10 | No hysteresis rebalancing | ⚠️ Phase 3 target - enter ≤ K, exit > 2K to cut turnover |
 
 ---
 
